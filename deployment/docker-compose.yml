@@ -21,6 +21,7 @@ services:
       - POSTGRES_DB=timestrolls
     container_name: postgres
     hostname: postgres.timestrolls
+    restart: unless-stopped
     volumes:
       - postgres:/var/lib/postgresql/data
     expose:
@@ -67,6 +68,7 @@ services:
     image: registry.digitalocean.com/debtray-registry/timestrolls-api:${IMAGE_TAG:-latest}
     container_name: api
     hostname: api.timestrolls
+    restart: unless-stopped
     expose:
       - "8000"
     environment:
