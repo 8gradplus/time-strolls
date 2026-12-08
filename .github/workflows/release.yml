@@ -120,7 +120,10 @@ jobs:
       - name: Start the new version
         # A read-only registry login that expires after 15 minutes, only for
         # the pull. Never "down": up replaces the containers that changed and
-        # leaves the database volume alone.
+        # leaves the database volume alone. The final prune removes every
+        # image no container uses, old release tags included (plain -f keeps
+        # tagged ones: 4.8 GB piled up by 2026-12-08 and slowed the deploy on
+        # the small disk). A rollback pulls its version again.
         run: |
           doctl registry docker-config --read-write=false --expiry-seconds 900 \
             | doctl compute ssh "$DROPLET" --ssh-command "mkdir -p timestrolls/.docker && cat > timestrolls/.docker/config.json"
@@ -128,7 +131,7 @@ jobs:
             && DOCKER_CONFIG=.docker docker compose pull api frontend \
             && rm -rf .docker \
             && docker compose up -d --remove-orphans \
-            && docker image prune -f"
+            && docker image prune -af"
           # Caddy reads the Caddyfile it was created with (a bind mount of the
           # old file), and up doesn't recreate it for a new one: recreate it
           # when the copied Caddyfile.prod differs (a second or two offline)
